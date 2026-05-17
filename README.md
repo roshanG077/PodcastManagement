@@ -1,46 +1,45 @@
 # CastHub
 
-CastHub is a Java-based Podcast Management System designed to discover, manage, listen to podcasts, categorize members, search and stream episodes, and configure administrative settings.
+CastHub is a premium, high-end Podcast Discovery and Streaming System built on the Java Spring MVC framework, employing JDBC for persistent MySQL relational database connectivity, and utilizing custom electric neon-lime and dark charcoal matte custom CSS styling.
 
-The application is built using Spring MVC, JDBC, MySQL, and AJAX with a responsive frontend and role-based access control.
+---
+
+## Visual Showcase
+
+<p align="center">
+  <img src="podcast/src/main/webapp/images/landing_preview.png" width="32%" alt="Landing Page Interface"/>
+  <img src="podcast/src/main/webapp/images/dashboard_preview.png" width="32%" alt="Main Streaming Dashboard"/>
+  <img src="podcast/src/main/webapp/images/login_preview.png" width="32%" alt="Glassmorphic Registration"/>
+</p>
 
 ---
 
 ## Features
 
-### Authentication & Authorization
-- Session-based user registration and authentication
-- Secured routes redirecting users to the main dashboard
-- Profile settings management (change password, email, and name)
-
-### Dashboard & Podcast Management
-- Premium dark-matte sidebar and topbar layout
-- Dynamic search functionality to instantly query podcasts by title or author
-- Intelligent grid visualization showcasing podcasts categorized by genre (Comedy, Romance, Horror, etc.)
-- Beautiful modal-based detailed view to read full podcast descriptions
-- Interactive members display tracking user signups and profiles
-
-### System Features
-- Modern premium dark theme with electric neon-lime accents
-- Fluid custom horizontal grid layout with custom rounded podcast artwork
-- Spring MVC-driven controllers for clean routing and request mapping
-- Clean Maven project layout
+- **Secure Session Authentication**: Sign-up, login validation, and profile management handled via `UserAuthController.java` and Java HTTPSessions.
+- **Dynamic RSS Feed Parsing**: Automatic extraction of cover art (`itunes:image` tag) and media URLs (`enclosure` tag) using XML DOM parsing.
+- **Keyword Search Engine**: Instant keyword search across titles, authors, and categories using named parameter JDBC queries inside `PodcastDao.java`.
+- **Predefined Categorizations**: Rapid sorting by genre (e.g. Comedy, Romance, Horror) mapped with Spring controller endpoints.
+- **Dark-Matte UI Elements**: High-contrast layout, responsive sidebar grid, smooth visual hover transitions, and neon-lime highlights.
+- **Credentials Isolation**: Separates active TiDB/MySQL connection strings into a secure `db.properties` file excluded from Git.
 
 ---
 
 ## Tech Stack
 
-| Layer      | Technology |
-|------------|------------|
-| Backend    | Spring MVC Framework (Java) |
-| Database   | MySQL |
-| Frontend   | HTML5, CSS3, Vanilla JavaScript |
-| Server     | Apache Tomcat |
-| Build Tool | Apache Maven |
+| Layer | Component | Version / Library |
+|---|---|---|
+| **Backend** | Spring MVC | 6.1.8 |
+| **Java Platform** | Java JDK | 17 / 21 |
+| **Servlet Standard** | Jakarta EE | 10.0.0 |
+| **Database Driver** | MySQL Connector/J | 8.3.0 |
+| **Database** | MySQL / AWS TiDB Cloud | 8.0+ |
+| **Build Tool** | Apache Maven | 3.9+ |
+| **Frontend** | JSP, Custom CSS3, Vanilla JS | Google Fonts, FontAwesome |
 
 ---
 
-## Project Structure
+## Directory Structure
 
 ```text
 PodcastManagement/
@@ -48,65 +47,49 @@ PodcastManagement/
 │   ├── src/
 │   │   └── main/
 │   │       ├── java/com/mycompany/casthub/
-│   │       │   ├── config/          # Database connection settings (DBConnection.java)
-│   │       │   ├── controller/      # Spring MVC controllers for routing
-│   │       │   ├── dao/             # Data Access Objects (MySQL queries)
-│   │       │   └── model/           # Java Bean Models (Podcast, Users)
+│   │       │   ├── config/          # DBConnection.java (Spring DataSource & Template loader)
+│   │       │   ├── controller/      # PodcastController.java, UserAuthController.java
+│   │       │   ├── dao/             # PodcastDao.java, UserDao.java
+│   │       │   └── model/           # Podcast.java, Users.java
 │   │       │
-│   │       ├── resources/           # Spring config files (dispatcher-servlet, applicationContext)
+│   │       ├── resources/
+│   │       │   ├── db.properties            # Active database credentials (ignored by Git)
+│   │       │   └── db.properties.example    # Public credentials setup template
+│   │       │
 │   │       └── webapp/
-│   │           ├── CSS/             # Unified premium stylesheet (Style.css)
+│   │           ├── CSS/             # Style.css (Electric neon-lime & dark matte UI)
 │   │           ├── WEB-INF/
-│   │           │   └── jsp/pages/   # JSP View Templates (landing, home, profile, search)
-│   │           ├── images/          # Realistic podcast cover arts and icons
-│   │           ├── js/              # Client-side routing and action scripts (script.js)
-│   │           └── redirect.jsp     # Dynamic startup index redirection
+│   │           │   ├── dispatcher-servlet.xml   # Spring MVC resolvers & component scan
+│   │           │   └── jsp/pages/               # JSP templates (landing, home, profile, search)
+│   │           ├── images/          # Podcast cover arts and screenshot.png
+│   │           └── js/              # script.js (media stream controls & modal triggers)
 │   │
-│   └── pom.xml                      # Maven dependency configuration
+│   └── pom.xml                      # Maven build descriptor
 │
 ├── LICENSE                          # MIT License
-└── README.md                        # Project documentation
+└── README.md                        # Master documentation (this file)
 ```
 
 ---
 
 ## Database Configuration
 
-### Secure Credentials Isolation
-For industry-standard security and separation of configurations, database credentials are saved in a properties file (`db.properties`) inside the resources directory, which is excluded from Git tracking to prevent credential leaks.
-
-1. Locate the configuration template in:
-   ```text
-   podcast/src/main/resources/db.properties.example
-   ```
-2. Copy or rename this file to `db.properties` in the same directory:
-   ```text
-   podcast/src/main/resources/db.properties
-   ```
-3. Open `db.properties` and configure your credentials:
-   ```properties
-   db.url=jdbc:mysql://localhost:3306/your_database_name
-   db.username=your_username
-   db.password=your_password
-   ```
-
-Create a MySQL database named:
-
+### 1. Database Creation
 ```sql
-user
+CREATE DATABASE IF NOT EXISTS user;
+USE user;
 ```
 
-### Table Schemas
-
+### 2. Table Schemas
 ```sql
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     ID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(255) NOT NULL,
     Email VARCHAR(255) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE podcasts (
+CREATE TABLE IF NOT EXISTS podcasts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     author VARCHAR(255) NOT NULL,
@@ -123,30 +106,33 @@ CREATE TABLE podcasts (
 
 ---
 
-## Setup & Installation
+## Installation & Setup
 
-### Prerequisites
-- JDK 17 or higher
-- Apache Tomcat 10+
-- MySQL 8+ / TiDB Cloud MySQL Instance
-- NetBeans, IntelliJ IDEA, or Eclipse
-- Apache Maven
+### 1. Configure Local Environment
+1. Navigate to: `podcast/src/main/resources/`
+2. Copy `db.properties.example` and rename to `db.properties`.
+3. Configure your local database credentials:
+   ```properties
+   db.url=jdbc:mysql://localhost:3306/user?useSSL=false&serverTimezone=UTC
+   db.username=your_username
+   db.password=your_password
+   ```
 
-### Run the Project
-
-1. Clone the repository
-2. Import the project into your IDE
-3. Configure Apache Tomcat Server (version 10+)
-4. Create the MySQL database and run the table schema commands
-5. Update database credentials in `DBConnection.java`
-6. Build the Maven package and run the project
-
-Open in browser:
-
-```text
-http://localhost:8081/CastHub/
+### 2. Build the Package
+Run the following inside the `podcast` folder:
+```bash
+mvn clean package
 ```
+
+### 3. Server Launch
+1. Deploy the generated `.war` file to **Tomcat 10+**.
+2. Run Tomcat and open your browser at:
+   ```text
+   http://localhost:8081/CastHub/
+   ```
+
+---
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
