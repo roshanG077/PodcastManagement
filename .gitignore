@@ -1,0 +1,41 @@
+# Maven Build Artifacts
+**/target/
+**/release/
+*.war
+*.sar
+*.ear
+*.rar
+
+# NetBeans IDE Files
+**/nbproject/private/
+**/nbproject/Makefile-*.mk
+**/nbproject/Package-*.bash
+nb-configuration.xml
+.nb-gradle/
+.LCK*
+*~
+
+# Eclipse IDE Files
+.metadata
+.classpath
+.project
+.settings/
+*.launch
+
+# IntelliJ IDEA Files
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Operating System Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Log Files
+*.log
+
+# Database Credentials (Security Exclusions)
+**/db.properties
